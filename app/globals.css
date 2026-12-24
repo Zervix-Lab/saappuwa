@@ -1,0 +1,441 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0d12;
+  --color-ink-2: #1c2029;
+  --color-muted: #5b6270;
+  --color-bg: #eef1f6;
+  --color-surface: #ffffff;
+  --color-line: #e3e7ee;
+  --color-silver: #d5dbe4;
+  --color-turmeric: #f5b700;
+  --color-chili: #e63946;
+  --color-leaf: #2a9d8f;
+  --color-wa: #25d366;
+  --color-wa-dark: #0b6157; /* ≥4.5:1 on white and on wa/15 badges */
+  --color-chart: #0e8a5f; /* stats marks: passes the dataviz lightness, chroma and ≥3:1 checks on white */
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sinhala: var(--font-noto-sinhala), "Iskoola Pota", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* Intro timing; the boot script sets data-intro="skip" to zero it. */
+    --intro-delay: 2.05s;
+  }
+  html[data-intro="skip"] {
+    --intro-delay: 0s;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-turmeric);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Silver "studio" backdrop, like the reference render */
+  .studio-bg {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 42%, #ffffff 0%, rgb(255 255 255 / 0) 70%),
+      radial-gradient(ellipse at 50% 40%, #f6f8fb 0%, #e6eaf0 45%, #cfd6df 100%);
+  }
+
+  /* Light tunnel: zooming rounded rings + static radial light tubes */
+  .tunnel {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .tunnel-ring {
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: 0.8;
+    border-radius: 24%;
+    border: 2px solid rgb(255 255 255 / 0.95);
+    box-shadow:
+      0 0 0 1px rgb(140 152 172 / 0.18),
+      0 0 22px 4px rgb(255 255 255 / 0.9),
+      inset 0 0 22px 4px rgb(255 255 255 / 0.75);
+  }
+  .tunnel--dark .tunnel-ring {
+    border-color: rgb(255 255 255 / 0.22);
+    box-shadow: 0 0 18px 2px rgb(255 255 255 / 0.12), inset 0 0 18px 2px rgb(255 255 255 / 0.08);
+  }
+  .tunnel-tube {
+    grid-area: 1 / 1;
+    width: 62%;
+    height: 3px;
+    border-radius: 9px;
+    transform-origin: 0 50%;
+    translate: 50% 0;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0) 8%, #fff 70%);
+    box-shadow: 0 0 14px 3px rgb(255 255 255 / 0.8);
+  }
+  /* moving light: a tiny dash travelling outward along a tube */
+  .tunnel-pulse {
+    grid-area: 1 / 1;
+    width: 62%;
+    height: 3px;
+    transform-origin: 0 50%;
+    translate: 50% 0;
+  }
+  .tunnel-dash {
+    display: block;
+    width: 12%;
+    height: 100%;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.95);
+    opacity: 0;
+    animation: tunnel-dash 3.3s cubic-bezier(0.55, 0, 1, 0.6) infinite;
+  }
+  .tunnel--dark .tunnel-dash {
+    background: rgb(255 255 255 / 0.7);
+    box-shadow: 0 0 10px 2px rgb(255 255 255 / 0.35);
+  }
+  .tunnel--dark .tunnel-tube {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0) 8%, rgb(255 255 255 / 0.35) 70%);
+    box-shadow: none;
+  }
+  .ghost-word {
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: rgb(255 255 255 / 0.55);
+    text-shadow:
+      0 0 40px rgb(255 255 255 / 0.95),
+      0 3px 0 rgb(150 162 182 / 0.22);
+    user-select: none;
+  }
+
+  /* Feather the hands photo so the sleeves dissolve into the studio instead
+     of ending in hard straight cuts at the photo's left/right/bottom edges. */
+  .photo-feather {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
+      linear-gradient(0deg, transparent 0%, #000 9%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
+      linear-gradient(0deg, transparent 0%, #000 9%);
+    mask-composite: intersect;
+  }
+
+  /* Glass chip */
+  .glass {
+    background: rgb(255 255 255 / 0.82);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow:
+      0 10px 30px -10px rgb(15 23 42 / 0.25),
+      0 1px 0 rgb(255 255 255) inset;
+  }
+
+  /* Tiny kade awning used inside the shop UI (brand touch) */
+  .awning {
+    --s: 12px;
+    --r: calc(var(--s) / 2);
+    width: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-chili) 0 var(--s),
+      #fff 0 calc(var(--s) * 2),
+      var(--color-turmeric) 0 calc(var(--s) * 3),
+      #fff 0 calc(var(--s) * 4),
+      var(--color-leaf) 0 calc(var(--s) * 5),
+      #fff 0 calc(var(--s) * 6)
+    );
+    -webkit-mask:
+      radial-gradient(circle at 50% 0, #000 calc(var(--r) - 0.5px), #0000 var(--r)) left bottom / var(--s) var(--r) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--r) + 1px) no-repeat;
+    mask:
+      radial-gradient(circle at 50% 0, #000 calc(var(--r) - 0.5px), #0000 var(--r)) left bottom / var(--s) var(--r) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--r) + 1px) no-repeat;
+  }
+
+  /*
+   * Scalable designs, sized from the viewport (NOT container queries: those
+   * forced a style recalc of the whole scene on every layout/animation frame).
+   * Hero stage: 370 design px wide → 1em = 10 design px, --u = 1 design px.
+   * Drawn wider than a phone screen (125vw) so the phone stays big; the hero
+   * clips the outer edges of the sleeves.
+   */
+  .stage-size {
+    /* phones: CSS phone, full width. md: photo drawn at 125vw so the phone
+       stays big (hero clips the sleeves). lg: right column. */
+    --sw: min(100vw, 460px);
+    flex-shrink: 0;
+    width: var(--sw);
+    font-size: calc(var(--sw) / 37);
+    --u: calc(var(--sw) / 370);
+  }
+  /* How-it-works phone: 21em × 43em, sized from the viewport height */
+  .how-phone {
+    --ph: min(54svh, 600px);
+    height: var(--ph);
+    width: calc(var(--ph) * 21 / 43);
+    font-size: calc(var(--ph) / 43);
+  }
+  @media (min-width: 768px) {
+    .stage-size { --sw: min(125vw, 560px); }
+  }
+  @media (min-width: 1024px) {
+    .stage-size { --sw: min(50vw, 620px); }
+    .how-phone { --ph: min(76svh, 640px); }
+  }
+}
+
+@keyframes tunnel-dash {
+  0% { translate: 40% 0; opacity: 0; }
+  20% { opacity: 1; }
+  100% { translate: 760% 0; opacity: 0; }
+}
+
+/* Floating chips drift (transform only) */
+@keyframes drift-a { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.6em; } }
+@keyframes drift-b { 0%, 100% { translate: 0 0; } 50% { translate: 0 0.55em; } }
+.drift-a { animation: drift-a 5.5s ease-in-out infinite; }
+.drift-b { animation: drift-b 6.5s ease-in-out infinite; }
+
+.marquee:hover .animate-marquee { animation-play-state: paused; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Below-the-fold sections: skip layout/paint until near the viewport */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cv-h, 800px);
+}
+
+/* ---------- Languages ----------
+   Sinhala pages: Inter first by its real family name: its faces only cover
+   Latin/Cyrillic/Greek ranges, so Sinhala characters fall through to Noto
+   Sans Sinhala. (Noto Sinhala also ships Latin faces, wider than Inter, and
+   the var(--font-*) stacks end in Arial-based "Fallback" faces with no
+   unicode-range that would swallow everything.) No negative tracking (it
+   crushes conjuncts and vowel signs), and taller headline line-height so
+   stacked diacritics never clip. The Latin wordmark keeps its tight tracking. */
+html[lang="si"] body { font-family: Inter, "Noto Sans Sinhala", "Inter Fallback", "Iskoola Pota", "Nirmala UI", ui-sans-serif, system-ui, sans-serif; }
+html[lang="si"] [class*="tracking-[-"]:not(.wordmark) { letter-spacing: 0; }
+html[lang="si"] :is(h1, h2) { line-height: 1.24; }
+/* long Sinhala words: smaller display size so headlines wrap at phrases, not every word */
+html[lang="si"] h1 { font-size: clamp(2.3rem, 9.6vw, 4.3rem); }
+/* …but not in the seller dashboard (app UI, compact headings) */
+html[lang="si"] .dash h1 { font-size: 1.45rem; line-height: 1.35; }
+
+details[open] .lang-chevron { rotate: 180deg; }
+
+/* ---------- Scroll-driven animations (pure CSS, no JS, compositor) ----------
+   Fallback first: browsers without scroll timelines get a static, fully
+   visible version. Everything animated lives inside @supports. */
+.how-s2, .how-s3 { display: none; }
+.how-steps-m .how-step { margin-top: 1.25rem; }
+.how-bar-wrap { visibility: hidden; }
+.how-pin { padding-bottom: 5rem; }
+
+@supports (animation-timeline: view()) {
+  /* fade/slide in as the element enters the viewport */
+  .reveal {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--rd, 0) * 1%) entry calc(55% + var(--rd, 0) * 1%);
+  }
+
+  /* How it works: the section pins for 300svh; its view timeline drives it */
+  .how { height: 300svh; --cv-h: 300svh; view-timeline: --how block; }
+  .how-pin { position: sticky; top: 0; height: 100svh; padding-bottom: 0; }
+  .how-s2, .how-s3 { display: block; }
+  .how-steps-m { height: 7.5rem; }
+  .how-steps-m .how-step { position: absolute; inset: 0; margin: 0; }
+  .how-bar-wrap { visibility: visible; }
+  :is(.how-s1, .how-s2, .how-s3, .how-t1, .how-t2, .how-t3, .how-l1, .how-l2, .how-l3, .how-bar) {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --how;
+    animation-range: contain 0% contain 100%;
+  }
+  .how-s1 { animation-name: how-s1; }
+  .how-s2 { animation-name: how-s2; }
+  .how-s3 { animation-name: how-s3; }
+  .how-t1 { animation-name: how-o1; }
+  .how-t2 { animation-name: how-o2; }
+  .how-t3 { animation-name: how-o3; }
+  .how-l1 { animation-name: how-l1; }
+  .how-l2 { animation-name: how-l2; }
+  .how-l3 { animation-name: how-l3; }
+  .how-bar { animation-name: how-bar; }
+}
+@keyframes reveal-in { from { opacity: 0; translate: 0 28px; } }
+/* screens: step windows 0–30–38% / 30–38–63–71% / 63–71–100% */
+@keyframes how-s1 { 0%, 30% { opacity: 1; translate: 0 0; } 38%, 100% { opacity: 0; translate: 0 -6%; } }
+@keyframes how-s2 { 0%, 30% { opacity: 0; translate: 0 6%; } 38%, 63% { opacity: 1; translate: 0 0; } 71%, 100% { opacity: 0; translate: 0 -6%; } }
+@keyframes how-s3 { 0%, 63% { opacity: 0; translate: 0 6%; } 71%, 100% { opacity: 1; translate: 0 0; } }
+@keyframes how-o1 { 0%, 30% { opacity: 1; } 38%, 100% { opacity: 0; } }
+@keyframes how-o2 { 0%, 30% { opacity: 0; } 38%, 63% { opacity: 1; } 71%, 100% { opacity: 0; } }
+@keyframes how-o3 { 0%, 63% { opacity: 0; } 71%, 100% { opacity: 1; } }
+/* desktop step list: inactive steps dim to .72 (keeps text contrast ≥ 4.5:1) */
+@keyframes how-l1 { 0%, 30% { opacity: 1; } 38%, 100% { opacity: 0.72; } }
+@keyframes how-l2 { 0%, 30% { opacity: 0.72; } 38%, 63% { opacity: 1; } 71%, 100% { opacity: 0.72; } }
+@keyframes how-l3 { 0%, 63% { opacity: 0.72; } 71%, 100% { opacity: 1; } }
+@keyframes how-bar { from { scale: 0.04 1; } to { scale: 1 1; } }
+
+/* ---------- Loading screen (pure CSS, plays from first paint) ---------- */
+/* outer: one zero-length step to stop catching taps; inner: the zoom-through */
+.intro {
+  animation: intro-hide 0s linear 2.75s forwards;
+}
+.intro-fade {
+  animation: intro-exit 0.75s cubic-bezier(0.65, 0, 0.35, 1) 2s forwards;
+}
+html[data-intro="skip"] .intro { display: none; }
+/* Phones: no loading screen at all — the page appears immediately. */
+@media (max-width: 767.98px) {
+  html { --intro-delay: 0s; }
+  .intro { display: none; }
+}
+@keyframes intro-exit { to { opacity: 0; scale: 1.3; } }
+@keyframes intro-hide { to { visibility: hidden; } }
+@keyframes intro-power { 0% { opacity: 0; } 18% { opacity: 0.85; } 24% { opacity: 0.15; } 38% { opacity: 1; } 44% { opacity: 0.45; } 60%, 100% { opacity: 1; } }
+@keyframes intro-up { from { opacity: 0; translate: 0 0.35em; scale: 0.92; } }
+@keyframes intro-out { to { opacity: 0; translate: 0 -0.25em; scale: 1.06; } }
+@keyframes intro-pop { 0% { opacity: 0; scale: 0.6; } 60% { opacity: 1; scale: 1.06; } 100% { opacity: 1; scale: 1; } }
+@keyframes intro-draw { from { scale: 0 1; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Hero entrance after the intro. h1 moves only (never starts invisible: LCP).
+   fill-mode "backwards" (not "both"): once finished the animation stops
+   applying, so the browser can drop the composited layer it needed. */
+@keyframes hero-up { from { opacity: 0; translate: 0 22px; } }
+@keyframes hero-rise { from { translate: 0 22px; } }
+.hero-up { animation: hero-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--intro-delay) + var(--d, 0s)); }
+.hero-rise { animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--intro-delay) + var(--d, 0s)); }
+
+/* Phone "video" loop shared settings (keyframes live next to the markup) */
+.lp {
+  animation-duration: 10s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--intro-delay) + 0.5s);
+}
+/*
+ * Pause motion while off-screen (set by AutoPause). Important beyond saving
+ * work: a running animation inside a skipped content-visibility:auto section
+ * can't be composited, and that pushed EVERY animation on the page onto the
+ * main thread (measured: ~60 style recalcs/s → 4/s once paused).
+ */
+[data-paused] :is(.lp, .tunnel-dash, .drift-a, .drift-b, .animate-marquee, .animate-caret) { animation-play-state: paused; }
+
+/* ---------- LOW preset (low-end / save-data): static tunnel, no drift, no blur ---------- */
+html[data-lite] :is(.drift-a, .drift-b, .animate-marquee) { animation: none; }
+html[data-lite] .tunnel-pulse { display: none; }
+/* LOW preset: the hero phone shows its first screen instead of looping the whole order story (~70 animated elements) */
+html[data-lite] .lp { animation: none; }
+html[data-lite] .marquee { overflow-x: auto; }
+html[data-lite] .nav-glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-a, .drift-b, .animate-marquee, .animate-caret, .lp, .hero-up, .hero-rise, .reveal { animation: none !important; }
+  .tunnel-pulse { display: none; }
+  .marquee { overflow-x: auto; }
+}
+
+/* ======================================================================
+   UI motion system (shop, dashboard, admin). Rules:
+   - compositor only: transform + opacity (never width/height/box-shadow loops)
+   - one-shot entrances use fill-mode "backwards" so the layer is dropped after
+   - stagger via --i (0…7), set inline; nothing animates on LOW / reduced motion
+   ====================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-1: 160ms;
+  --dur-2: 360ms;
+  --dur-3: 640ms;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 18px 40px -28px rgb(15 23 42 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 24px 48px -24px rgb(15 23 42 / 0.4);
+}
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes rise-up { from { translate: 0 110%; } }
+@keyframes pop { from { opacity: 0; scale: 0.9; } }
+@keyframes to-1 { to { opacity: 1; } }
+@keyframes wa-ring { 0% { scale: 1; opacity: 0.55; } 70%, 100% { scale: 1.18; opacity: 0; } }
+@keyframes shine { to { translate: 220% 0; } }
+
+.rise { animation: rise var(--dur-3) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 55ms + var(--d, 0ms)); }
+.rise-up { animation: rise-up var(--dur-3) var(--ease-out) backwards; animation-delay: var(--d, 120ms); }
+.pop { animation: pop var(--dur-3) var(--ease-spring) backwards; animation-delay: calc(var(--i, 0) * 55ms + var(--d, 0ms)); }
+
+/* tap feedback: shrink a touch on press (transform only) */
+.press { transition: transform var(--dur-1) var(--ease-out); }
+.press:active { transform: scale(0.97); }
+/* pointer devices: cards float up on hover; the shadow lives on a fading pseudo-element */
+.lift { position: relative; transition: transform var(--dur-2) var(--ease-out); }
+.lift::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-lift); opacity: 0; pointer-events: none; transition: opacity var(--dur-2) var(--ease-out); }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-3px); }
+  .lift:hover::after { opacity: 1; }
+  .zoom-img img { transition: transform var(--dur-3) var(--ease-out); }
+  .zoom-img:hover img { transform: scale(1.06); }
+}
+.press.lift:active { transform: scale(0.98); }
+
+/* sticky header: a soft shadow fades in after 48px of scroll (scroll-driven, no JS) */
+.hdr { position: sticky; top: 0; z-index: 40; isolation: isolate; }
+.hdr::after { content: ""; position: absolute; inset: 0; z-index: -1; box-shadow: 0 12px 32px -20px rgb(15 23 42 / 0.4); opacity: 0; pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  .hdr::after { animation: to-1 linear both; animation-timeline: scroll(); animation-range: 0 48px; }
+}
+/* translucent bars (header, phone order bar) */
+.glass-bar { background: rgb(255 255 255 / 0.88); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+
+/* WhatsApp CTA: a slow breathing ring behind the button (scale + opacity only) */
+.wa-pulse { position: relative; isolation: isolate; }
+.wa-pulse::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(37 211 102 / 0.5); animation: wa-ring 2.6s var(--ease-out) infinite; }
+
+/* loading skeletons: moving highlight (translate only) */
+.shine { position: relative; overflow: hidden; background: rgb(11 13 18 / 0.06); }
+.shine::after { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 60%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent); animation: shine 1.4s ease-in-out infinite; }
+
+/* small labelled pill (category, city, count…) */
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 9999px; background: #fff; padding: 0.375rem 0.75rem; font-size: 13px; font-weight: 600; color: rgb(11 13 18 / 0.78); box-shadow: inset 0 0 0 1px rgb(11 13 18 / 0.08); }
+
+/* keyboard focus: one visible ring everywhere (components may add their own on top) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid rgb(245 183 0 / 0.75); outline-offset: 2px; }
+
+/* LOW preset / reduced motion: static */
+html[data-lite] :is(.rise, .rise-up, .pop) { animation: none; }
+html[data-lite] .wa-pulse::before { display: none; }
+html[data-lite] .glass-bar { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
+html[data-lite] .shine::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise-up, .pop { animation: none !important; }
+  .wa-pulse::before { display: none; }
+  .press, .lift, .zoom-img img { transition: none; }
+  .lift:hover { transform: none; }
+  .shine::after { display: none; }
+}
